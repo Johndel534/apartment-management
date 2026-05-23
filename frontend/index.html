@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ApartaManage — Apartment Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #14171f;
+  --surface2: #1c2030;
+  --border: #ffffff0f;
+  --border2: #ffffff18;
+  --text: #f0f2f8;
+  --muted: #8b90a0;
+  --accent: #6c63ff;
+  --accent2: #a78bfa;
+  --green: #22c55e;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --blue: #38bdf8;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* Sidebar */
+.sidebar{width:240px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.logo{padding:24px 20px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.5px}
+.logo-mark span{color:var(--accent)}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:0.04em}
+nav{padding:12px 0;flex:1}
+.nav-section{padding:16px 16px 6px;font-size:10px;font-weight:600;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:2px 8px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;color:var(--muted);transition:all 0.15s;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,#6c63ff22,#a78bfa11);color:var(--accent2);border:1px solid #6c63ff33}
+.nav-item svg{width:17px;height:17px;flex-shrink:0}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+.version-badge{font-size:11px;color:var(--muted);background:var(--surface2);padding:4px 10px;border-radius:20px;display:inline-block}
+
+/* Main */
+.main{margin-left:240px;flex:1;min-height:100vh}
+.topbar{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);position:sticky;top:0;z-index:50}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-0.3px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.api-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--surface2);padding:6px 12px;border-radius:20px;border:1px solid var(--border)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.content{padding:28px 32px}
+
+/* Cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.purple::before{background:var(--accent)}
+.stat-card.yellow::before{background:var(--yellow)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+.stat-value{font-family:'Syne',sans-serif;font-size:32px;font-weight:700;letter-spacing:-1px}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Table */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.card-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+thead th{padding:12px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);background:var(--surface2)}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+td{padding:13px 16px;font-size:13.5px;vertical-align:middle}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.badge-green{background:#22c55e18;color:#4ade80;border:1px solid #22c55e30}
+.badge-red{background:#ef444418;color:#f87171;border:1px solid #ef444430}
+.badge-yellow{background:#f59e0b18;color:#fbbf24;border:1px solid #f59e0b30}
+.badge-blue{background:#38bdf818;color:#7dd3fc;border:1px solid #38bdf830}
+.badge-purple{background:#6c63ff18;color:#a78bfa;border:1px solid #6c63ff30}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#5a52e0;transform:translateY(-1px)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:#ef444418;color:#f87171;border:1px solid #ef444430}
+.btn-danger:hover{background:#ef444430}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:#00000088;backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:slideUp 0.2s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.close-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1}
+.close-btn:hover{color:var(--text)}
+
+/* Form */
+.form-group{margin-bottom:16px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-size:13.5px;font-family:'DM Sans',sans-serif;outline:none;transition:border 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+textarea{resize:vertical;min-height:80px}
+
+/* Toolbar */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:0 12px;gap:8px}
+.search-box svg{color:var(--muted);width:15px;height:15px;flex-shrink:0}
+.search-box input{background:none;border:none;color:var(--text);font-size:13.5px;padding:9px 0;width:200px}
+.filter-select{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 13px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+
+/* Page sections */
+.page-section{display:none}
+.page-section.active{display:block}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 18px;font-size:13px;z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:320px;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+
+/* Loader */
+.loader{display:flex;align-items:center;justify-content:center;padding:48px;color:var(--muted);gap:10px}
+.spinner{width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Action icons */
+.action-btns{display:flex;gap:6px}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Aparta<span>Manage</span></div>
+    <div class="logo-sub">Apartment Management System</div>
+  </div>
+  <nav>
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <div class="nav-section">Management</div>
+    <button class="nav-item" onclick="showPage('apartments')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>
+      Apartments
+    </button>
+    <button class="nav-item" onclick="showPage('tenants')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M19 11v6m-3-3h6"/></svg>
+      Tenants
+    </button>
+    <button class="nav-item" onclick="showPage('leases')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Leases
+    </button>
+    <button class="nav-item" onclick="showPage('payments')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Payments
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="version-badge">v1.0.0 · XAMPP</span>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="topbar">
+    <h1 class="page-title" id="page-title">Dashboard</h1>
+    <div class="topbar-right">
+      <div class="api-status"><div class="status-dot"></div><span id="api-url-label">localhost/apartment-management</span></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <section class="page-section active" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card blue">
+          <div class="stat-label">Total Units</div>
+          <div class="stat-value" id="d-total">—</div>
+          <div class="stat-sub">All apartment units</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Available</div>
+          <div class="stat-value" id="d-available">—</div>
+          <div class="stat-sub">Ready to rent</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">Active Tenants</div>
+          <div class="stat-value" id="d-tenants">—</div>
+          <div class="stat-sub">Current residents</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">Monthly Revenue</div>
+          <div class="stat-value" id="d-revenue">—</div>
+          <div class="stat-sub">Collected this month</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Payments</span></div>
+          <table><thead><tr><th>Unit</th><th>Tenant</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="d-payments"><tr><td colspan="4"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr></tbody></table>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Expiring Leases</span></div>
+          <table><thead><tr><th>Unit</th><th>Tenant</th><th>Expires</th><th>Days</th></tr></thead>
+          <tbody id="d-leases"><tr><td colspan="4"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- APARTMENTS -->
+    <section class="page-section" id="page-apartments">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search units..." oninput="filterApartments()" id="apt-search"/>
+          </div>
+          <select class="filter-select" onchange="filterApartments()" id="apt-status-filter">
+            <option value="">All Status</option>
+            <option>Available</option><option>Occupied</option><option>Under Maintenance</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openAptModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Add Apartment
+        </button>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Unit</th><th>Floor</th><th>Type</th><th>Area (sqm)</th><th>Rent/mo</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="apt-tbody"><tr><td colspan="7"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- TENANTS -->
+    <section class="page-section" id="page-tenants">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search tenants..." oninput="filterTenants()" id="ten-search"/>
+        </div>
+        <button class="btn btn-primary" onclick="openTenantModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Add Tenant
+        </button>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>ID Type</th><th>Emergency Contact</th><th>Actions</th></tr></thead>
+        <tbody id="ten-tbody"><tr><td colspan="6"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- LEASES -->
+    <section class="page-section" id="page-leases">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <select class="filter-select" onchange="loadLeases()" id="lease-status-filter">
+          <option value="">All Leases</option>
+          <option>Active</option><option>Expired</option><option>Terminated</option>
+        </select>
+        <button class="btn btn-primary" onclick="openLeaseModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          New Lease
+        </button>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Unit</th><th>Tenant</th><th>Start</th><th>End</th><th>Monthly Rent</th><th>Deposit</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="lease-tbody"><tr><td colspan="8"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section class="page-section" id="page-payments">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div class="toolbar">
+          <select class="filter-select" onchange="loadPayments()" id="pay-lease-filter">
+            <option value="">All Payments</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openPaymentModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Record Payment
+        </button>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Unit</th><th>Tenant</th><th>Period</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="pay-tbody"><tr><td colspan="8"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr></tbody></table>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- APARTMENT MODAL -->
+<div class="modal-overlay" id="apt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="apt-modal-title">Add Apartment</span>
+      <button class="close-btn" onclick="closeModal('apt-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="apt-id"/>
+      <div class="form-row">
+        <div class="form-group"><label>Unit Number *</label><input type="text" id="apt-unit" placeholder="e.g. 101"/></div>
+        <div class="form-group"><label>Floor *</label><input type="number" id="apt-floor" placeholder="1"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Type *</label>
+          <select id="apt-type"><option>Studio</option><option>1BR</option><option>2BR</option><option>3BR</option><option>Penthouse</option></select>
+        </div>
+        <div class="form-group"><label>Area (sqm) *</label><input type="number" id="apt-area" placeholder="45.00" step="0.01"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Rent Price (₱/month) *</label><input type="number" id="apt-rent" placeholder="12000" step="0.01"/></div>
+        <div class="form-group"><label>Status</label>
+          <select id="apt-status"><option>Available</option><option>Occupied</option><option>Under Maintenance</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="apt-desc" placeholder="Optional notes about this unit..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('apt-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveApartment()">Save Apartment</button>
+    </div>
+  </div>
+</div>
+
+<!-- TENANT MODAL -->
+<div class="modal-overlay" id="tenant-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="tenant-modal-title">Add Tenant</span>
+      <button class="close-btn" onclick="closeModal('tenant-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ten-id"/>
+      <div class="form-row">
+        <div class="form-group"><label>First Name *</label><input type="text" id="ten-first" placeholder="Maria"/></div>
+        <div class="form-group"><label>Last Name *</label><input type="text" id="ten-last" placeholder="Santos"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email *</label><input type="email" id="ten-email" placeholder="maria@email.com"/></div>
+        <div class="form-group"><label>Phone *</label><input type="text" id="ten-phone" placeholder="09171234567"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>ID Type</label>
+          <select id="ten-idtype"><option value="">— Select —</option><option>PhilHealth</option><option>SSS</option><option>GSIS</option><option>Passport</option><option>Driver's License</option><option>Voter's ID</option><option>Postal ID</option></select>
+        </div>
+        <div class="form-group"><label>ID Number</label><input type="text" id="ten-idnum" placeholder="ID number"/></div>
+      </div>
+      <div class="form-group"><label>Emergency Contact</label><input type="text" id="ten-emergency" placeholder="Name - 09XXXXXXXXX"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('tenant-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTenant()">Save Tenant</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEASE MODAL -->
+<div class="modal-overlay" id="lease-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="lease-modal-title">New Lease</span>
+      <button class="close-btn" onclick="closeModal('lease-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="lease-id"/>
+      <div class="form-row">
+        <div class="form-group"><label>Apartment *</label><select id="lease-apt"></select></div>
+        <div class="form-group"><label>Tenant *</label><select id="lease-tenant"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Start Date *</label><input type="date" id="lease-start"/></div>
+        <div class="form-group"><label>End Date *</label><input type="date" id="lease-end"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Monthly Rent (₱) *</label><input type="number" id="lease-rent" placeholder="12000" step="0.01"/></div>
+        <div class="form-group"><label>Security Deposit (₱)</label><input type="number" id="lease-deposit" placeholder="24000" step="0.01"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Status</label>
+          <select id="lease-status"><option>Active</option><option>Expired</option><option>Terminated</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="lease-notes" placeholder="Any special terms..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('lease-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLease()">Save Lease</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="pay-modal-title">Record Payment</span>
+      <button class="close-btn" onclick="closeModal('payment-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pay-id"/>
+      <div class="form-row">
+        <div class="form-group"><label>Lease *</label><select id="pay-lease"></select></div>
+        <div class="form-group"><label>Period (Month) *</label><input type="month" id="pay-period"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Amount (₱) *</label><input type="number" id="pay-amount" placeholder="12000" step="0.01"/></div>
+        <div class="form-group"><label>Payment Date *</label><input type="date" id="pay-date"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Method</label>
+          <select id="pay-method"><option>Cash</option><option>Bank Transfer</option><option>GCash</option><option>Maya</option><option>Check</option></select>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select id="pay-status"><option>Paid</option><option>Pending</option><option>Overdue</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea id="pay-notes" placeholder="Optional notes..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('payment-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePayment()">Save Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost/apartment-management/api';
+let allApartments = [], allTenants = [], allLeases = [], allPayments = [];
+
+// ── Routing ─────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item')[['dashboard','apartments','tenants','leases','payments'].indexOf(page)+1]?.classList.add('active');
+  document.querySelectorAll('.nav-item')[['dashboard','apartments','tenants','leases','payments'].indexOf(page) === 0 ? 0 : ['dashboard','apartments','tenants','leases','payments'].indexOf(page)+1]?.classList.add('active');
+  const titles = {dashboard:'Dashboard',apartments:'Apartments',tenants:'Tenants',leases:'Leases',payments:'Payments'};
+  document.getElementById('page-title').textContent = titles[page];
+  if (page==='dashboard') loadDashboard();
+  if (page==='apartments') loadApartments();
+  if (page==='tenants') loadTenants();
+  if (page==='leases') loadLeases();
+  if (page==='payments') loadPayments();
+}
+
+// Fix nav active
+document.querySelectorAll('.nav-item').forEach((btn, i) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+// ── API Helper ───────────────────────────────────────────────
+async function apiFetch(endpoint, method='GET', body=null) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + endpoint, opts);
+  return res.json();
+}
+
+// ── Toast ────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ── Modal helpers ────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── Status Badge ─────────────────────────────────────────────
+function statusBadge(s) {
+  const map = {
+    'Available':'green','Active':'green','Paid':'green',
+    'Occupied':'blue',
+    'Pending':'yellow','Expired':'yellow',
+    'Under Maintenance':'yellow',
+    'Terminated':'red','Overdue':'red'
+  };
+  return `<span class="badge badge-${map[s]||'purple'}">${s}</span>`;
+}
+
+function peso(n) { return '₱' + parseFloat(n).toLocaleString('en-PH', {minimumFractionDigits:2}); }
+
+// ── DASHBOARD ────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const r = await apiFetch('/dashboard');
+    if (!r.success) return;
+    const d = r.data;
+    document.getElementById('d-total').textContent = d.units.total_units;
+    document.getElementById('d-available').textContent = d.units.available;
+    document.getElementById('d-tenants').textContent = d.total_tenants;
+    document.getElementById('d-revenue').textContent = peso(d.monthly_revenue);
+
+    document.getElementById('d-payments').innerHTML = d.recent_payments.length
+      ? d.recent_payments.map(p => `<tr>
+          <td><strong>${p.unit_number}</strong></td>
+          <td>${p.tenant_name}</td>
+          <td>${peso(p.amount)}</td>
+          <td>${statusBadge(p.status)}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:24px">No payments yet</td></tr>';
+
+    document.getElementById('d-leases').innerHTML = d.expiring_leases.length
+      ? d.expiring_leases.map(l => `<tr>
+          <td><strong>${l.unit_number}</strong></td>
+          <td>${l.tenant_name}</td>
+          <td>${l.end_date}</td>
+          <td><span class="badge badge-yellow">${l.days_until_expiry}d</span></td>
+        </tr>`).join('')
+      : '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:24px">None expiring soon</td></tr>';
+  } catch(e) { toast('Could not connect to API. Is XAMPP running?', 'error'); }
+}
+
+// ── APARTMENTS ───────────────────────────────────────────────
+async function loadApartments() {
+  const tbody = document.getElementById('apt-tbody');
+  tbody.innerHTML = '<tr><td colspan="7"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr>';
+  const r = await apiFetch('/apartments');
+  if (!r.success) { toast('Failed to load apartments', 'error'); return; }
+  allApartments = r.data;
+  renderApartments(allApartments);
+}
+
+function renderApartments(data) {
+  const tbody = document.getElementById('apt-tbody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:32px">No apartments found</td></tr>'; return; }
+  tbody.innerHTML = data.map(a => `<tr>
+    <td><strong>${a.unit_number}</strong></td>
+    <td>Floor ${a.floor}</td>
+    <td><span class="badge badge-purple">${a.type}</span></td>
+    <td>${a.area_sqm} sqm</td>
+    <td>${peso(a.rent_price)}</td>
+    <td>${statusBadge(a.status)}</td>
+    <td><div class="action-btns">
+      <button class="btn btn-sm btn-ghost" onclick="editApartment(${a.id})">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteApartment(${a.id},'${a.unit_number}')">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function filterApartments() {
+  const q = document.getElementById('apt-search').value.toLowerCase();
+  const s = document.getElementById('apt-status-filter').value;
+  renderApartments(allApartments.filter(a =>
+    (!q || a.unit_number.toLowerCase().includes(q) || (a.description||'').toLowerCase().includes(q)) &&
+    (!s || a.status === s)
+  ));
+}
+
+function openAptModal(apt=null) {
+  document.getElementById('apt-modal-title').textContent = apt ? 'Edit Apartment' : 'Add Apartment';
+  document.getElementById('apt-id').value = apt?.id || '';
+  document.getElementById('apt-unit').value = apt?.unit_number || '';
+  document.getElementById('apt-floor').value = apt?.floor || '';
+  document.getElementById('apt-type').value = apt?.type || '1BR';
+  document.getElementById('apt-area').value = apt?.area_sqm || '';
+  document.getElementById('apt-rent').value = apt?.rent_price || '';
+  document.getElementById('apt-status').value = apt?.status || 'Available';
+  document.getElementById('apt-desc').value = apt?.description || '';
+  openModal('apt-modal');
+}
+
+async function editApartment(id) {
+  const r = await apiFetch('/apartments/' + id);
+  if (r.success) openAptModal(r.data);
+}
+
+async function saveApartment() {
+  const id = document.getElementById('apt-id').value;
+  const body = {
+    unit_number: document.getElementById('apt-unit').value,
+    floor:       document.getElementById('apt-floor').value,
+    type:        document.getElementById('apt-type').value,
+    area_sqm:    document.getElementById('apt-area').value,
+    rent_price:  document.getElementById('apt-rent').value,
+    status:      document.getElementById('apt-status').value,
+    description: document.getElementById('apt-desc').value,
+  };
+  if (!body.unit_number || !body.floor || !body.area_sqm || !body.rent_price) { toast('Please fill required fields','error'); return; }
+  const r = await apiFetch(id ? '/apartments/'+id : '/apartments', id ? 'PUT' : 'POST', body);
+  if (r.success) { toast(r.message); closeModal('apt-modal'); loadApartments(); } else toast(r.message,'error');
+}
+
+async function deleteApartment(id, unit) {
+  if (!confirm(`Delete unit ${unit}? This cannot be undone.`)) return;
+  const r = await apiFetch('/apartments/'+id, 'DELETE');
+  if (r.success) { toast('Apartment deleted'); loadApartments(); } else toast(r.message,'error');
+}
+
+// ── TENANTS ──────────────────────────────────────────────────
+async function loadTenants() {
+  document.getElementById('ten-tbody').innerHTML = '<tr><td colspan="6"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr>';
+  const r = await apiFetch('/tenants');
+  if (!r.success) return;
+  allTenants = r.data;
+  renderTenants(allTenants);
+}
+
+function renderTenants(data) {
+  const tbody = document.getElementById('ten-tbody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:32px">No tenants found</td></tr>'; return; }
+  tbody.innerHTML = data.map(t => `<tr>
+    <td><strong>${t.first_name} ${t.last_name}</strong></td>
+    <td>${t.email}</td>
+    <td>${t.phone}</td>
+    <td>${t.id_type ? `<span class="badge badge-blue">${t.id_type}</span>` : '<span style="color:var(--muted)">—</span>'}</td>
+    <td style="font-size:12px;color:var(--muted)">${t.emergency_contact||'—'}</td>
+    <td><div class="action-btns">
+      <button class="btn btn-sm btn-ghost" onclick="editTenant(${t.id})">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteTenant(${t.id},'${t.first_name}')">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function filterTenants() {
+  const q = document.getElementById('ten-search').value.toLowerCase();
+  renderTenants(allTenants.filter(t =>
+    `${t.first_name} ${t.last_name} ${t.email}`.toLowerCase().includes(q)
+  ));
+}
+
+function openTenantModal(t=null) {
+  document.getElementById('tenant-modal-title').textContent = t ? 'Edit Tenant' : 'Add Tenant';
+  document.getElementById('ten-id').value = t?.id || '';
+  document.getElementById('ten-first').value = t?.first_name || '';
+  document.getElementById('ten-last').value = t?.last_name || '';
+  document.getElementById('ten-email').value = t?.email || '';
+  document.getElementById('ten-phone').value = t?.phone || '';
+  document.getElementById('ten-idtype').value = t?.id_type || '';
+  document.getElementById('ten-idnum').value = t?.id_number || '';
+  document.getElementById('ten-emergency').value = t?.emergency_contact || '';
+  openModal('tenant-modal');
+}
+
+async function editTenant(id) {
+  const r = await apiFetch('/tenants/' + id);
+  if (r.success) openTenantModal(r.data);
+}
+
+async function saveTenant() {
+  const id = document.getElementById('ten-id').value;
+  const body = {
+    first_name: document.getElementById('ten-first').value,
+    last_name:  document.getElementById('ten-last').value,
+    email:      document.getElementById('ten-email').value,
+    phone:      document.getElementById('ten-phone').value,
+    id_type:    document.getElementById('ten-idtype').value,
+    id_number:  document.getElementById('ten-idnum').value,
+    emergency_contact: document.getElementById('ten-emergency').value,
+  };
+  if (!body.first_name || !body.last_name || !body.email || !body.phone) { toast('Please fill required fields','error'); return; }
+  const r = await apiFetch(id ? '/tenants/'+id : '/tenants', id ? 'PUT' : 'POST', body);
+  if (r.success) { toast(r.message); closeModal('tenant-modal'); loadTenants(); } else toast(r.message,'error');
+}
+
+async function deleteTenant(id, name) {
+  if (!confirm(`Delete tenant ${name}?`)) return;
+  const r = await apiFetch('/tenants/'+id, 'DELETE');
+  if (r.success) { toast('Tenant deleted'); loadTenants(); } else toast(r.message,'error');
+}
+
+// ── LEASES ───────────────────────────────────────────────────
+async function loadLeases() {
+  document.getElementById('lease-tbody').innerHTML = '<tr><td colspan="8"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr>';
+  const status = document.getElementById('lease-status-filter').value;
+  const r = await apiFetch('/leases' + (status ? '?status='+encodeURIComponent(status) : ''));
+  if (!r.success) return;
+  allLeases = r.data;
+  const tbody = document.getElementById('lease-tbody');
+  if (!allLeases.length) { tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:32px">No leases found</td></tr>'; return; }
+  tbody.innerHTML = allLeases.map(l => `<tr>
+    <td><strong>${l.unit_number}</strong></td>
+    <td>${l.first_name} ${l.last_name}</td>
+    <td>${l.start_date}</td>
+    <td>${l.end_date}</td>
+    <td>${peso(l.monthly_rent)}</td>
+    <td>${peso(l.deposit)}</td>
+    <td>${statusBadge(l.status)}</td>
+    <td><div class="action-btns">
+      <button class="btn btn-sm btn-ghost" onclick="editLease(${l.id})">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteLease(${l.id})">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function openLeaseModal(lease=null) {
+  const [apts, tens] = await Promise.all([apiFetch('/apartments'), apiFetch('/tenants')]);
+  document.getElementById('lease-apt').innerHTML = apts.data.map(a => `<option value="${a.id}">${a.unit_number} — ${a.type} (${a.status})</option>`).join('');
+  document.getElementById('lease-tenant').innerHTML = tens.data.map(t => `<option value="${t.id}">${t.first_name} ${t.last_name}</option>`).join('');
+  document.getElementById('lease-modal-title').textContent = lease ? 'Edit Lease' : 'New Lease';
+  document.getElementById('lease-id').value = lease?.id || '';
+  if (lease) {
+    document.getElementById('lease-apt').value = lease.apartment_id;
+    document.getElementById('lease-tenant').value = lease.tenant_id;
+    document.getElementById('lease-start').value = lease.start_date;
+    document.getElementById('lease-end').value = lease.end_date;
+    document.getElementById('lease-rent').value = lease.monthly_rent;
+    document.getElementById('lease-deposit').value = lease.deposit;
+    document.getElementById('lease-status').value = lease.status;
+    document.getElementById('lease-notes').value = lease.notes || '';
+  } else {
+    document.getElementById('lease-start').value = new Date().toISOString().split('T')[0];
+    document.getElementById('lease-rent').value = '';
+    document.getElementById('lease-deposit').value = '';
+    document.getElementById('lease-notes').value = '';
+  }
+  openModal('lease-modal');
+}
+
+async function editLease(id) {
+  const r = await apiFetch('/leases/' + id);
+  if (r.success) openLeaseModal(r.data);
+}
+
+async function saveLease() {
+  const id = document.getElementById('lease-id').value;
+  const body = {
+    apartment_id: document.getElementById('lease-apt').value,
+    tenant_id:    document.getElementById('lease-tenant').value,
+    start_date:   document.getElementById('lease-start').value,
+    end_date:     document.getElementById('lease-end').value,
+    monthly_rent: document.getElementById('lease-rent').value,
+    deposit:      document.getElementById('lease-deposit').value || 0,
+    status:       document.getElementById('lease-status').value,
+    notes:        document.getElementById('lease-notes').value,
+  };
+  if (!body.start_date || !body.end_date || !body.monthly_rent) { toast('Please fill required fields','error'); return; }
+  const r = await apiFetch(id ? '/leases/'+id : '/leases', id ? 'PUT' : 'POST', body);
+  if (r.success) { toast(r.message); closeModal('lease-modal'); loadLeases(); } else toast(r.message,'error');
+}
+
+async function deleteLease(id) {
+  if (!confirm('Delete this lease?')) return;
+  const r = await apiFetch('/leases/'+id, 'DELETE');
+  if (r.success) { toast('Lease deleted'); loadLeases(); } else toast(r.message,'error');
+}
+
+// ── PAYMENTS ─────────────────────────────────────────────────
+async function loadPayments() {
+  document.getElementById('pay-tbody').innerHTML = '<tr><td colspan="8"><div class="loader"><div class="spinner"></div>Loading...</div></td></tr>';
+  const leaseId = document.getElementById('pay-lease-filter').value;
+  const r = await apiFetch('/payments' + (leaseId ? '?lease_id='+leaseId : ''));
+  if (!r.success) return;
+  allPayments = r.data;
+  // Populate lease filter
+  const leases = await apiFetch('/leases');
+  const sel = document.getElementById('pay-lease-filter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Payments</option>' + leases.data.map(l =>
+    `<option value="${l.id}" ${l.id==cur?'selected':''}>Unit ${l.unit_number} — ${l.first_name} ${l.last_name}</option>`
+  ).join('');
+  const tbody = document.getElementById('pay-tbody');
+  if (!allPayments.length) { tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:32px">No payments found</td></tr>'; return; }
+  tbody.innerHTML = allPayments.map(p => `<tr>
+    <td><strong>${p.unit_number}</strong></td>
+    <td>${p.tenant_name}</td>
+    <td>${p.period_month}</td>
+    <td>${peso(p.amount)}</td>
+    <td><span class="badge badge-blue">${p.method}</span></td>
+    <td>${p.payment_date}</td>
+    <td>${statusBadge(p.status)}</td>
+    <td><div class="action-btns">
+      <button class="btn btn-sm btn-ghost" onclick="editPayment(${p.id})">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deletePayment(${p.id})">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function openPaymentModal(pay=null) {
+  const leases = await apiFetch('/leases?status=Active');
+  document.getElementById('pay-lease').innerHTML = leases.data.map(l =>
+    `<option value="${l.id}">Unit ${l.unit_number} — ${l.first_name} ${l.last_name}</option>`
+  ).join('');
+  document.getElementById('pay-modal-title').textContent = pay ? 'Edit Payment' : 'Record Payment';
+  document.getElementById('pay-id').value = pay?.id || '';
+  if (pay) {
+    document.getElementById('pay-lease').value = pay.lease_id;
+    document.getElementById('pay-period').value = pay.period_month;
+    document.getElementById('pay-amount').value = pay.amount;
+    document.getElementById('pay-date').value = pay.payment_date;
+    document.getElementById('pay-method').value = pay.method;
+    document.getElementById('pay-status').value = pay.status;
+    document.getElementById('pay-notes').value = pay.notes || '';
+  } else {
+    const now = new Date();
+    document.getElementById('pay-date').value = now.toISOString().split('T')[0];
+    document.getElementById('pay-period').value = now.toISOString().slice(0,7);
+    document.getElementById('pay-amount').value = '';
+    document.getElementById('pay-notes').value = '';
+  }
+  openModal('payment-modal');
+}
+
+async function editPayment(id) {
+  const r = await apiFetch('/payments/' + id);
+  if (r.success) openPaymentModal(r.data);
+}
+
+async function savePayment() {
+  const id = document.getElementById('pay-id').value;
+  const body = {
+    lease_id:     document.getElementById('pay-lease').value,
+    period_month: document.getElementById('pay-period').value,
+    amount:       document.getElementById('pay-amount').value,
+    payment_date: document.getElementById('pay-date').value,
+    method:       document.getElementById('pay-method').value,
+    status:       document.getElementById('pay-status').value,
+    notes:        document.getElementById('pay-notes').value,
+  };
+  if (!body.amount || !body.payment_date || !body.period_month) { toast('Please fill required fields','error'); return; }
+  const r = await apiFetch(id ? '/payments/'+id : '/payments', id ? 'PUT' : 'POST', body);
+  if (r.success) { toast(r.message); closeModal('payment-modal'); loadPayments(); } else toast(r.message,'error');
+}
+
+async function deletePayment(id) {
+  if (!confirm('Delete this payment record?')) return;
+  const r = await apiFetch('/payments/'+id, 'DELETE');
+  if (r.success) { toast('Payment deleted'); loadPayments(); } else toast(r.message,'error');
+}
+
+// Init
+loadDashboard();
+</script>
+</body>
+</html>
